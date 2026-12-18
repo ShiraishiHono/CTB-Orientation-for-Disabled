@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/entry/entry",
+    "pages/survey/survey"
+  ],
+  "window": {
+    "navigationBarTitleText": "无障碍道路调查",
+    "navigationBarBackgroundColor": "#141414",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#141414"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "经您同意后，在小程序前台记录位置并绘制调查轨迹"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "onLocationChange",
+    "startLocationUpdate"
+  ]
+}

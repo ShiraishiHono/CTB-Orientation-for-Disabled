@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="title">欢迎参加道路调查</view>
+  <view class="muted section">请填写姓名，然后阅读并确认定位说明。</view>
+  <view class="label">姓名</view><input class="field" maxlength="30" placeholder="请输入姓名" value="{{name}}" bindinput="nameInput" />
+  <view class="notice">点击进入并授权后，应用仅在前台记录本机位置，在地图上绘制轨迹。切到后台会停止记录，返回后需手动重启；您可随时停止。测试数据仅保存本机，尚未上传或与他人同步。位置可能不准确，请勿作为通行安全依据。</view>
+  <view class="consent" bindtap="toggleConsent" role="checkbox" aria-checked="{{consent}}"><text class="box">{{consent ? '✓' : '○'}}</text><text>我已阅读并同意记录本机位置</text></view>
+  <button class="primary" bindtap="enter">进入调查</button>
+  <view class="muted section">请仅在获得本人同意的设备上使用。姓名、点位、照片及轨迹保存在本机，测试时请避免敏感信息。</view>
+</view>

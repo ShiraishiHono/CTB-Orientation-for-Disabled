@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="notice">本机测试版：目前使用微信原生地图，并非高德底图；服务器未接入，点位、照片、自定义类型和轨迹只保存在本机，不能多人同步。轨迹和点位均未经无障碍核验。</view>
+  <view class="section muted">调查员：{{name}} · {{trackStatus}}</view>
+  <view class="row section"><button wx:if="{{recording}}" class="secondary danger" bindtap="stopTracking">停止位置记录</button><button wx:else class="secondary" bindtap="startTracking">继续位置记录</button><button class="secondary" bindtap="leave">退出调查</button><button class="secondary danger" bindtap="deleteLocal">清除本机数据</button></view>
+  <map class="section" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" markers="{{markers}}" polyline="{{polyline}}" bindtap="mapTap" bindmarkertap="markerTap" aria-label="调查地图，点击地图选择待记录位置"></map>
+  <view wx:if="{{!pin}}" class="muted">尚未选择位置；定位前地图显示示例中心。请重新定位或点击地图选点。</view>
+  <view wx:if="{{pin}}" class="muted section">待记录坐标：{{pin.latitude}}, {{pin.longitude}}<text wx:if="{{accuracy !== null}}"> · 定位精度约 {{accuracy}} 米</text><text wx:else> · 手动选点或微调，精度未知</text></view>
+  <view class="row section"><button class="secondary" bindtap="locate">重新定位</button><text class="muted">点击地图也可选点</text></view>
+  <view class="adjust-label">手动微调标记（每次约 1 米）</view>
+  <view class="dpad"><view class="drow"><button data-direction="n" bindtap="move" aria-label="向北微调">↑</button></view><view class="drow"><button data-direction="w" bindtap="move" aria-label="向西微调">←</button><button data-direction="s" bindtap="move" aria-label="向南微调">↓</button><button data-direction="e" bindtap="move" aria-label="向东微调">→</button></view></view>
+  <view wx:if="{{detail}}" class="detail"><view class="label">{{detail.type}} · 记录详情</view><view class="muted">记录人：{{detail.author}}　{{detail.displayTime}}</view><view class="muted">坐标：{{detail.latitude}}, {{detail.longitude}}</view><view class="muted">道路侧别：{{detail.side}}</view><view class="muted">备注：{{detail.note || '无'}}</view><view class="photo-list"><image wx:for="{{detail.photos}}" wx:key="*this" class="photo" mode="aspectFill" src="{{item}}"></image></view><button class="secondary section" bindtap="closeDetail">关闭详情</button></view>
+  <view class="divider"></view>
+  <view class="tabs"><button data-tab="standard" class="tab {{tab === 'standard' ? 'active' : ''}}" bindtap="switchTab">障碍点</button><button data-tab="custom" class="tab {{tab === 'custom' ? 'active' : ''}}" bindtap="switchTab">自定义障碍点</button><button data-tab="recorded" class="tab {{tab === 'recorded' ? 'active' : ''}}" bindtap="switchTab">已记录障碍点</button></view>
+  <view wx:if="{{error}}" class="error section">{{error}}</view>
+  <block wx:if="{{tab === 'standard'}}"><view class="option-grid"><button wx:for="{{types}}" wx:key="*this" data-value="{{item}}" class="option {{selectedType === item ? 'chosen' : ''}}" bindtap="chooseType"><text class="dot">{{selectedType === item ? '✓' : '●'}}</text>{{item}}</button></view></block>
+  <block wx:if="{{tab === 'custom'}}"><view class="option-grid"><button class="option" bindtap="addCustom"><text class="dot">＋</text>自定义障碍物</button><button wx:for="{{customTypes}}" wx:key="*this" data-value="{{item}}" class="option {{selectedType === item ? 'chosen' : ''}}" bindtap="chooseType"><text class="dot">{{selectedType === item ? '✓' : '●'}}</text>{{item}}</button></view><view class="muted">新增时确认即在当前待记录位置保存；可继续填写下方内容并再次保存。新类型目前仅本机可见。</view></block>
+  <block wx:if="{{tab !== 'recorded'}}">
+    <view class="label">道路侧别</view><view class="row"><button wx:for="{{sides}}" wx:key="*this" data-value="{{item}}" class="side {{side === item ? 'side-selected' : ''}}" bindtap="setSide">{{side === item ? '◉' : '○'}} {{item}}</button></view>
+    <view class="label">备注（选填）</view><textarea class="field note" maxlength="1000" placeholder="例如：天桥入口有台阶" value="{{note}}" bindinput="noteInput"></textarea>
+    <view class="label">现场照片（选填）</view><button class="photo-button" bindtap="addPhoto">📷　拍照或选择照片</button><view class="muted">本机测试版最多 3 张 JPEG/PNG，每张不超过 200KB；未上传服务器。</view><view class="photo-list"><view wx:for="{{photos}}" wx:key="*this" class="photo-item"><image class="photo" mode="aspectFill" src="{{item}}"></image><button data-index="{{index}}" bindtap="removePhoto">删除</button></view></view>
+    <button class="primary section" bindtap="save" loading="{{saving}}" disabled="{{saving}}">✓　保存记录到本机</button>
+  </block>
+  <block wx:if="{{tab === 'recorded'}}">
+    <view class="label">筛选记录</view><view class="muted">可多选障碍类型；未选择类型时显示全部。筛选同时作用于地图和列表。</view>
+    <view class="row section"><button class="filter" bindtap="clearFilters">显示全部</button><button class="filter {{mineOnly ? 'filter-selected' : ''}}" bindtap="toggleMine">{{mineOnly ? '✓ ' : ''}}本机同名记录</button></view><view class="row section"><button wx:for="{{filterOptions}}" wx:key="name" data-value="{{item.name}}" class="filter {{item.checked ? 'filter-selected' : ''}}" bindtap="toggleFilter">{{item.checked ? '✓ ' : ''}}{{item.name}}</button></view>
+    <view class="muted section">当前显示 {{shownRecords.length}} 条；同名筛选仅按本机姓名匹配，不代表身份认证。</view>
+    <view wx:if="{{!shownRecords.length}}" class="muted section">没有符合条件的本机记录。</view>
+    <view wx:for="{{shownRecords}}" wx:key="id" class="record" data-id="{{item.id}}" bindtap="showRecord"><view class="record-title">{{item.type}}</view><view class="muted">{{item.author}} · {{item.displayTime}}</view><view class="muted">{{item.side}}　{{item.note || '无备注'}}</view><view class="muted">点击查看详情并定位地图</view></view>
+  </block>
+</view>
